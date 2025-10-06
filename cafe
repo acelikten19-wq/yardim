@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restoran Sipariş Sistemi</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f3f3f3;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    .menu, .cart {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    button {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #218838;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+
+    ul {
+      list-style-type: none;
+      padding: 0;
+    }
+
+    .order-item {
+      padding: 5px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .delete-btn {
+      background-color: #dc3545;
+    }
+
+    .delete-btn:hover {
+      background-color: #c82333;
+    }
+
+    .output {
+      background-color: #e9ecef;
+      padding: 10px;
+      border-radius: 5px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🍽️ Restoran Sipariş Sistemi</h1>
+
+  <!-- Menü -->
+  <div class="menu">
+    <h2>Menü</h2>
+    <div class="menu-item">
+      <span>Pizza</span>
+      <button onclick="addToCart('Çay', 7.5)">Sepete Ekle (120 TL)</button>
+    </div>
+    <div class="menu-item">
+      <span>Çay</span>
+      <button onclick="addToCart('Nescafe', 12.5)">Sepete Ekle (90 TL)</button>
+    </div>
+    <div class="menu-item">
+      <span>Sade Soda</span>
+      <button onclick="addToCart('Sade Soda', 15)">Sepete Ekle (150 TL)</button>
+  <div class="menu-item">
+      <span>Hamburger</span>
+      <button onclick="addToCart('Türk Kahvesi', 25)">Sepete Ekle (90 TL)</button>
+    </div>
+   
+    <div class="menu-item">
+      <span>Salata</span>
+      <button onclick="addToCart('Salata', 60)">Sepete Ekle (60 TL)</button>
+    </div>
+  </div>
+
+  <!-- Sipariş Sepeti -->
+  <div class="cart">
+    <h2>Sipariş Sepeti</h2>
+
+    <label for="firstName">Ad:</label>
+    <input type="text" id="firstName" placeholder="Müşteri adı" required>
+
+    <label for="lastName">Soyad:</label>
+    <input type="text" id="lastName" placeholder="Müşteri soyadı" required>
+
+    <ul id="cartItems"></ul>
+
+    <p><strong>Toplam:</strong> <span id="totalPrice">0</span> TL</p>
+
+    <button id="submitOrder">Siparişi Gönder</button>
+
+    <div id="output" class="output" style="display: none;"></div>
+  </div>
+
+  <script>
+    let cart = [];
+
+    function addToCart(name, price) {
+      cart.push({ name, price });
+      updateCart();
+    }
+
+    function updateCart() {
+      const cartItems = document.getElementById('cartItems');
+      const totalPrice = document.getElementById('totalPrice');
+      cartItems.innerHTML = '';
+      let total = 0;
+
+      cart.forEach((item, index) => {
+        const li = document.createElement('li');
+        li.className = 'order-item';
+        li.textContent = `${item.name} - ${item.price} TL`;
+        const removeBtn = document.createElement('button');
+        removeBtn.textContent = 'Sil';
+        removeBtn.className = 'delete-btn';
+        removeBtn.style.marginLeft = '10px';
+        removeBtn.onclick = () => removeFromCart(index);
+        li.appendChild(removeBtn);
+        cartItems.appendChild(li);
+        total += item.price;
+      });
+
+      totalPrice.textContent = total.toFixed(2);
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCart();
+    }
+
+    document.getElementById('submitOrder').addEventListener('click', function () {
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName = document.getElementById('lastName').value.trim();
+
+      if (!firstName || !lastName) {
+        alert('Lütfen ad ve soyad giriniz!');
+        return;
+      }
+
+      if (cart.length === 0) {
+        alert('Sepetiniz boş!');
+        return;
+      }
+
+      const orders = JSON.parse(localStorage.getItem('orders')) || [];
+
+      const newOrder = {
+        firstName,
+        lastName,
+        items: cart,
+        total: cart.reduce((sum, item) => sum + item.price, 0),
+        time: new Date().toLocaleString()
+      };
+
+      orders.push(newOrder);
+      localStorage.setItem('orders', JSON.stringify(orders));
+
+      const output = document.getElementById('output');
+      output.style.display = 'block';
+      output.innerHTML = `<strong>${firstName} ${lastName}</strong> adlı müşterinin siparişi kaydedildi.`;
+
+      cart = [];
+      updateCart();
+      document.getElementById('firstName').value = '';
+      document.getElementById('lastName').value = '';
+    });
+  </script>
+
+</body>
+</html>
+            
